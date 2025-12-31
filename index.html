@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Year - 2026</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Cinzel:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="background" id="bg"></div>
+    
+    <!-- Glow effect for explosions -->
+    <div class="explosion-glow" id="explosionGlow"></div>
+    
+    <div class="container">
+        <div class="card">
+            <div class="year-glow">
+                <div class="year">2026</div>
+                <div class="year-shadow">2026</div>
+            </div>
+            <div class="title">A Blessed New Year</div>
+            <div class="message">
+                As the new year unfolds, may Allah's infinite mercy guide our steps,  
+                His wisdom illuminate our decisions, and His love fill our hearts.  
+                <br><br>
+                May this year bring spiritual growth, meaningful connections,  
+                and opportunities to serve humanity with compassion.
+                <br><br>
+                <div class="dua-text">
+                    <i class="fas fa-quote-left"></i>
+                    رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ
+                    <i class="fas fa-quote-right"></i>
+                </div>
+                <br>
+                <strong>Ameen Ya Rabb ✨</strong>
+            </div>
+            
+            <div class="year-progress">
+                <div class="progress-label">Year Progress</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="yearProgress"></div>
+                </div>
+                <div class="progress-text" id="progressText">0.00%</div>
+            </div>
+        </div>
+        
+        <div class="timer-box">
+            <div class="timer-title">
+                <i class="fas fa-clock"></i>
+                Time Until 2026
+            </div>
+            <div class="timer-display">
+                <div class="time-unit">
+                    <div class="time-value" id="days">00</div>
+                    <div class="time-label">Days</div>
+                </div>
+                <div class="time-separator">:</div>
+                <div class="time-unit">
+                    <div class="time-value" id="hours">00</div>
+                    <div class="time-label">Hours</div>
+                </div>
+                <div class="time-separator">:</div>
+                <div class="time-unit">
+                    <div class="time-value" id="minutes">00</div>
+                    <div class="time-label">Minutes</div>
+                </div>
+                <div class="time-separator">:</div>
+                <div class="time-unit">
+                    <div class="time-value" id="seconds">00</div>
+                    <div class="time-label">Seconds</div>
+                </div>
+            </div>
+            <div class="timer-subtext">
+                Every moment is a precious gift from Allah
+            </div>
+        </div>
+    </div>
+
+    <!-- Simple launch button -->
+    <div class="launch-btn-container">
+        <button id="fireworkBtn" class="launch-btn">
+            <i class="fas fa-fire"></i> Extra Fireworks
+        </button>
+    </div>
+    
+    <!-- Fireworks Canvas -->
+    <canvas id="fireworksCanvas"></canvas>
+    
+    <script>
+        // Enhanced realistic fireworks with glow effects
+        class Firework {
+            constructor(x, y, color, size = 3) {
+                this.x = x;
+                this.y = y;
+                this.color = color;
+                this.size = size;
+                this.particles = [];
+                this.life = 1.0;
+                this.trail = [];
+                this.maxTrail = 12;
+                this.exploded = false;
+                this.particleCount = Math.floor(Math.random() * 100) + 150; // More particles for better effect
+                this.glowIntensity = 0;
+                
+                // Create initial trail
+                for(let i = 0; i < 3; i++) {
+                    this.trail.push({x: this.x, y: this.y + i * 3});
+                }
+            }
+            
+            explode() {
+                const colors = [
+                    this.color,
+                    '#FFD700', '#FF9F43', '#1E90FF', '#2ED573', 
+                    '#FF6B8B', '#9B59B6', '#3498DB', '#E74C3C'
+                ];
+                
+                // Create explosion glow effect
+                this.glowIntensity = 1.0;
+                
+                for (let i = 0; i < this.particleCount; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = Math.random() * 4 + 1.5;
+                    const size = Math.random() * 2.5 + 0.8;
+                    const color = colors[Math.floor(Math.random() * colors.length)];
+                    const life = Math.random() * 0.7 + 0.5;
+                    const gravity = 0.06;
+                    const friction = 0.96;
+                    const spin = Math.random() * 0.2 - 0.1;
+                    
+                    this.particles.push({
+                        x: this.x,
+                        y: this.y,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed,
+                        color: color,
+                        size: size,
+                        life: life,
+                        maxLife: life,
+                        gravity: gravity,
+                        friction: friction,
+                        spin: spin,
+                        rotation: 0,
+                        trail: []
+                    });
+                }
+                
+                this.exploded = true;
+                
+                // Trigger screen glow
+                triggerExplosionGlow(this.color);
+            }
+            
+            update() {
+                // Update glow intensity
+                if (this.glowIntensity > 0) {
+                    this.glowIntensity -= 0.05;
+                }
+                
+                if (!this.exploded) {
+                    // Move firework upward with slight sway
+                    this.y -= 4;
+                    this.x += Math.sin(Date.now() * 0.002) * 0.5;
+                    
+                    // Add to trail
+                    this.trail.push({x: this.x, y: this.y});
+                    if (this.trail.length > this.maxTrail) {
+                        this.trail.shift();
+                    }
+                    
+                    // Random explosion height
+                    if (this.y < Math.random() * 250 + 150) {
+                        this.explode();
+                    }
+                } else {
+                    // Update particles
+                    for (let i = this.particles.length - 1; i >= 0; i--) {
+                        const p = this.particles[i];
+                        
+                        // Apply physics
+                        p.vx *= p.friction;
+                        p.vy *= p.friction;
+                        p.vy += p.gravity;
+                        
+                        p.x += p.vx;
+                        p.y += p.vy;
+                        p.rotation += p.spin;
+                        
+                        // Add trail point (fewer for performance)
+                        if (Math.random() > 0.7) {
+                            p.trail.push({x: p.x, y: p.y, life: p.life});
+                            if (p.trail.length > 5) {
+                                p.trail.shift();
+                            }
+                        }
+                        
+                        // Decrease life
+                        p.life -= 0.012;
+                        
+                        // Remove dead particles
+                        if (p.life <= 0) {
+                            this.particles.splice(i, 1);
+                        }
+                    }
+                }
+                
+                // Decrease firework life
+                this.life -= 0.008;
+            }
+            
+            draw(ctx) {
+                if (!this.exploded) {
+                    // Draw trail with gradient
+                    for (let i = 0; i < this.trail.length; i++) {
+                        const point = this.trail[i];
+                        const alpha = i / this.trail.length * 0.8;
+                        const trailSize = this.size * (i / this.trail.length);
+                        
+                        ctx.beginPath();
+                        ctx.arc(point.x, point.y, trailSize, 0, Math.PI * 2);
+                        ctx.fillStyle = `rgba(255, 215, 0, ${alpha})`;
+                        ctx.fill();
+                    }
+                    
+                    // Draw firework head with glow
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fillStyle = this.color;
+                    ctx.fill();
+                    
+                    // Glow effect
+                    const gradient = ctx.createRadialGradient(
+                        this.x, this.y, 0,
+                        this.x, this.y, this.size * 4
+                    );
+                    gradient.addColorStop(0, this.color);
+                    gradient.addColorStop(1, 'transparent');
+                    
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size * 4, 0, Math.PI * 2);
+                    ctx.fillStyle = gradient;
+                    ctx.globalAlpha = 0.6;
+                    ctx.fill();
+                    ctx.globalAlpha = 1.0;
+                } else {
+                    // Draw particles with glow
+                    for (const p of this.particles) {
+                        // Draw particle with rotation
+                        ctx.save();
+                        ctx.translate(p.x, p.y);
+                        ctx.rotate(p.rotation);
+                        
+                        // Particle shape (small rectangle for variety)
+                        if (Math.random() > 0.7) {
+                            // Star shape sometimes
+                            ctx.beginPath();
+                            for (let i = 0; i < 5; i++) {
+                                const angle = i * (Math.PI * 2) / 5;
+                                const radius = p.size;
+                                ctx.lineTo(
+                                    Math.cos(angle) * radius,
+                                    Math.sin(angle) * radius
+                                );
+                            }
+                            ctx.closePath();
+                            ctx.fillStyle = p.color;
+                            ctx.globalAlpha = p.life;
+                            ctx.fill();
+                        } else {
+                            // Circle particle
+                            ctx.beginPath();
+                            ctx.arc(0, 0, p.size, 0, Math.PI * 2);
+                            ctx.fillStyle = p.color;
+                            ctx.globalAlpha = p.life;
+                            ctx.fill();
+                        }
+                        
+                        // Particle glow
+                        const gradient = ctx.createRadialGradient(
+                            0, 0, 0,
+                            0, 0, p.size * 3
+                        );
+                        gradient.addColorStop(0, p.color);
+                        gradient.addColorStop(1, 'transparent');
+                        
+                        ctx.beginPath();
+                        ctx.arc(0, 0, p.size * 3, 0, Math.PI * 2);
+                        ctx.fillStyle = gradient;
+                        ctx.globalAlpha = p.life * 0.5;
+                        ctx.fill();
+                        
+                        ctx.restore();
+                        ctx.globalAlpha = 1.0;
+                    }
+                }
+                
+                // Draw explosion glow if active
+                if (this.glowIntensity > 0) {
+                    const gradient = ctx.createRadialGradient(
+                        this.x, this.y, 0,
+                        this.x, this.y, 150
+                    );
+                    gradient.addColorStop(0, this.color);
+                    gradient.addColorStop(1, 'transparent');
+                    
+                    ctx.globalAlpha = this.glowIntensity * 0.3;
+                    ctx.fillStyle = gradient;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, 150, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.globalAlpha = 1.0;
+                }
+            }
+        }
+
+        // Initialize variables
+        let fireworks = [];
+        let canvas, ctx;
+        let lastAutoFirework = 0;
+        let autoFireworkInterval = 1200; // Start with 1.2 seconds between auto fireworks
+        
+        // Set up the page
+        window.onload = function() {
+            // Create stars in background
+            createStars();
+            
+            // Create canvas for fireworks
+            canvas = document.getElementById('fireworksCanvas');
+            ctx = canvas.getContext('2d');
+            resizeCanvas();
+            
+            // Set up launch button
+            document.getElementById('fireworkBtn').addEventListener('click', launchFirework);
+            
+            // Start animation loop
+            animate();
+            
+            // Start auto fireworks (always on)
+            autoFireworkLoop();
+            
+            // Start countdown timer
+            updateCountdown();
+            setInterval(updateCountdown, 1000);
+            
+            // Update year progress
+            updateYearProgress();
+            setInterval(updateYearProgress, 60000);
+        };
+        
+        // Handle window resize
+        window.addEventListener('resize', resizeCanvas);
+        
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        
+        function createStars() {
+            const bg = document.getElementById('bg');
+            for(let i = 0; i < 250; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                const size = Math.random() * 3;
+                star.style.width = size + 'px';
+                star.style.height = size + 'px';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 5 + 's';
+                star.style.opacity = Math.random() * 0.8 + 0.2;
+                bg.appendChild(star);
+            }
+        }
+        
+        function launchFirework() {
+            // Launch from bottom center on mobile, random on desktop
+            let x;
+            if (window.innerWidth < 768) {
+                x = window.innerWidth / 2;
+            } else {
+                x = Math.random() * (canvas.width - 200) + 100;
+            }
+            
+            const y = canvas.height + 20;
+            const colors = ['#FFD700', '#FF9F43', '#1E90FF', '#2ED573', '#FF6B8B', '#9B59B6'];
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            const size = Math.random() * 2.5 + 2;
+            
+            fireworks.push(new Firework(x, y, color, size));
+            
+            // Sometimes launch a pair
+            if (Math.random() > 0.7 && window.innerWidth > 768) {
+                setTimeout(() => {
+                    const x2 = x + (Math.random() * 200 - 100);
+                    const color2 = colors[Math.floor(Math.random() * colors.length)];
+                    fireworks.push(new Firework(x2, y, color2, size));
+                }, 300);
+            }
+        }
+        
+        function triggerExplosionGlow(color) {
+            const glow = document.getElementById('explosionGlow');
+            glow.style.backgroundColor = color;
+            glow.style.opacity = '0.6';
+            
+            // Quickly fade out
+            setTimeout(() => {
+                glow.style.opacity = '0';
+            }, 200);
+        }
+        
+        function autoFireworkLoop() {
+            const now = Date.now();
+            
+            // Auto launch fireworks at intervals
+            if (now - lastAutoFirework > autoFireworkInterval && fireworks.length < 8) {
+                launchFirework();
+                lastAutoFirework = now;
+                
+                // Randomize next interval (800ms to 1800ms)
+                autoFireworkInterval = Math.random() * 1000 + 800;
+            }
+            
+            // Adjust for performance on mobile
+            const isMobile = window.innerWidth < 768;
+            if (isMobile && fireworks.length > 4) {
+                // Remove old fireworks on mobile to prevent lag
+                if (fireworks.length > 6) {
+                    fireworks.splice(0, fireworks.length - 4);
+                }
+            }
+            
+            requestAnimationFrame(autoFireworkLoop);
+        }
+        
+        function animate() {
+            // Clear canvas with subtle fade for trails
+            ctx.fillStyle = 'rgba(11, 11, 31, 0.08)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Update and draw fireworks
+            for (let i = fireworks.length - 1; i >= 0; i--) {
+                fireworks[i].update();
+                fireworks[i].draw(ctx);
+                
+                // Remove dead fireworks
+                if (fireworks[i].life <= 0) {
+                    fireworks.splice(i, 1);
+                }
+            }
+            
+            requestAnimationFrame(animate);
+        }
+        
+        function updateCountdown() {
+            const now = new Date();
+            const nextYear = new Date(now.getFullYear() + 1, 0, 1, 0, 0, 0);
+            const diff = nextYear - now;
+            
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+            
+            document.getElementById('days').textContent = days.toString().padStart(2, '0');
+            document.getElementById('hours').textContent = hours.toString().padStart(2, '0');
+            document.getElementById('minutes').textContent = minutes.toString().padStart(2, '0');
+            document.getElementById('seconds').textContent = seconds.toString().padStart(2, '0');
+        }
+        
+        function updateYearProgress() {
+            const now = new Date();
+            const start = new Date(now.getFullYear(), 0, 1);
+            const end = new Date(now.getFullYear() + 1, 0, 1);
+            const progress = ((now - start) / (end - start)) * 100;
+            
+            document.getElementById('yearProgress').style.width = `${progress}%`;
+            document.getElementById('progressText').textContent = `${progress.toFixed(2)}%`;
+        }
+    </script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Playfair Display', serif;
+            background: #0b0b1f;
+            color: #f5e6b8;
+            overflow-x: hidden;
+            min-height: 100vh;
+            touch-action: manipulation;
+        }
+        
+        /* Background */
+        .background {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(ellipse at top, #1c1c3c, #050510);
+            z-index: -2;
+            overflow: hidden;
+        }
+        
+        /* Stars */
+        .star {
+            position: absolute;
+            background: #fff;
+            border-radius: 50%;
+            animation: twinkle 4s infinite alternate;
+        }
+        
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; }
+            50% { opacity: 0.9; }
+        }
+        
+        /* Explosion Glow Effect */
+        .explosion-glow {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: transparent;
+            opacity: 0;
+            z-index: -1;
+            transition: opacity 0.2s ease;
+            pointer-events: none;
+        }
+        
+        /* Canvas for fireworks */
+        #fireworksCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        /* Container */
+        .container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+        }
+        
+        /* Card */
+        .card {
+            background: rgba(10, 10, 30, 0.85);
+            border: 1px solid rgba(255, 215, 0, 0.4);
+            border-radius: 20px;
+            padding: 30px 25px;
+            max-width: 700px;
+            width: 95%;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #ffd700, #ff9f43, #1e90ff, #2ed573);
+            z-index: 1;
+        }
+        
+        /* Year Styling */
+        .year-glow {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+        
+        .year {
+            font-family: 'Cinzel', serif;
+            font-size: 64px;
+            font-weight: 900;
+            color: #ffd700;
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.7);
+            letter-spacing: 2px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .year-shadow {
+            font-family: 'Cinzel', serif;
+            font-size: 64px;
+            font-weight: 900;
+            color: transparent;
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            z-index: 1;
+            background: linear-gradient(45deg, #ff9f43, #ff6b8b, #9b59b6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            opacity: 0.7;
+        }
+        
+        /* Title */
+        .title {
+            font-size: 26px;
+            margin-bottom: 20px;
+            color: #fff;
+            font-weight: 600;
+            letter-spacing: 1px;
+            font-family: 'Cinzel', serif;
+        }
+        
+        /* Message */
+        .message {
+            font-size: 17px;
+            line-height: 1.7;
+            color: #f0f0f0;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .dua-text {
+            font-size: 18px;
+            color: #ffd700;
+            font-style: italic;
+            padding: 12px;
+            border-radius: 8px;
+            background: rgba(255, 215, 0, 0.1);
+            border-left: 3px solid #ffd700;
+            margin: 15px 0;
+            font-family: 'Playfair Display', serif;
+            direction: rtl;
+        }
+        
+        .dua-text i {
+            color: #ff9f43;
+            margin: 0 8px;
+        }
+        
+        strong {
+            color: #ffd700;
+            font-size: 18px;
+            display: inline-block;
+            margin-top: 8px;
+        }
+        
+        /* Year Progress */
+        .year-progress {
+            margin-top: 25px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 215, 0, 0.2);
+        }
+        
+        .progress-label {
+            font-size: 14px;
+            margin-bottom: 8px;
+            color: #aaa;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #2ed573, #1e90ff);
+            border-radius: 4px;
+            width: 0%;
+            transition: width 1s ease;
+        }
+        
+        .progress-text {
+            font-size: 16px;
+            color: #ffd700;
+            font-weight: bold;
+        }
+        
+        /* Timer Box */
+        .timer-box {
+            background: rgba(10, 10, 30, 0.85);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            border-radius: 18px;
+            padding: 22px;
+            max-width: 700px;
+            width: 95%;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+        }
+        
+        .timer-title {
+            font-size: 20px;
+            color: #ffd700;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Cinzel', serif;
+        }
+        
+        .timer-title i {
+            margin-right: 10px;
+            font-size: 22px;
+        }
+        
+        .timer-display {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .time-unit {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 70px;
+        }
+        
+        .time-value {
+            font-size: 40px;
+            font-weight: 700;
+            color: #fff;
+            font-family: 'Cinzel', serif;
+            padding: 8px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 8px;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+            width: 100%;
+            text-align: center;
+        }
+        
+        .time-label {
+            font-size: 13px;
+            color: #aaa;
+            margin-top: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .time-separator {
+            font-size: 32px;
+            color: #ffd700;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        
+        .timer-subtext {
+            font-size: 15px;
+            color: #aaa;
+            font-style: italic;
+            margin-top: 12px;
+        }
+        
+        /* Launch Button */
+        .launch-btn-container {
+            position: fixed;
+            bottom: 25px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+            z-index: 10;
+        }
+        
+        .launch-btn {
+            background: linear-gradient(135deg, #ff9f43, #ff6b8b);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 50px;
+            font-family: 'Playfair Display', serif;
+            font-size: 17px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(255, 159, 67, 0.4);
+            z-index: 100;
+        }
+        
+        .launch-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(255, 159, 67, 0.6);
+        }
+        
+        .launch-btn:active {
+            transform: translateY(1px);
+        }
+        
+        .launch-btn i {
+            font-size: 20px;
+        }
+        
+        /* Mobile Optimizations */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+                justify-content: flex-start;
+                padding-top: 30px;
+            }
+            
+            .card {
+                padding: 25px 20px;
+                margin-bottom: 20px;
+                border-radius: 16px;
+            }
+            
+            .year {
+                font-size: 52px;
+            }
+            
+            .year-shadow {
+                font-size: 52px;
+                top: 3px;
+                left: 3px;
+            }
+            
+            .title {
+                font-size: 22px;
+                margin-bottom: 15px;
+            }
+            
+            .message {
+                font-size: 16px;
+                line-height: 1.6;
+            }
+            
+            .dua-text {
+                font-size: 16px;
+                padding: 10px;
+            }
+            
+            .timer-box {
+                padding: 20px 15px;
+                border-radius: 16px;
+            }
+            
+            .timer-title {
+                font-size: 18px;
+                margin-bottom: 15px;
+            }
+            
+            .time-unit {
+                min-width: 60px;
+            }
+            
+            .time-value {
+                font-size: 32px;
+                padding: 6px;
+            }
+            
+            .time-separator {
+                font-size: 26px;
+                margin-bottom: 10px;
+            }
+            
+            .time-label {
+                font-size: 11px;
+            }
+            
+            .launch-btn {
+                padding: 12px 24px;
+                font-size: 16px;
+                bottom: 20px;
+            }
+            
+            /* Adjust fireworks for mobile performance */
+            #fireworksCanvas {
+                opacity: 0.9;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .year {
+                font-size: 46px;
+            }
+            
+            .year-shadow {
+                font-size: 46px;
+            }
+            
+            .title {
+                font-size: 20px;
+            }
+            
+            .message {
+                font-size: 15px;
+            }
+            
+            .timer-display {
+                gap: 6px;
+            }
+            
+            .time-unit {
+                min-width: 55px;
+            }
+            
+            .time-value {
+                font-size: 28px;
+            }
+            
+            .time-separator {
+                font-size: 22px;
+            }
+            
+            .timer-title {
+                font-size: 17px;
+            }
+            
+            .timer-subtext {
+                font-size: 14px;
+            }
+            
+            .launch-btn {
+                padding: 11px 22px;
+                font-size: 15px;
+                width: 90%;
+                justify-content: center;
+            }
+            
+            /* Stack timer on very small screens */
+            @media (max-width: 360px) {
+                .timer-display {
+                    gap: 4px;
+                }
+                
+                .time-unit {
+                    min-width: 50px;
+                }
+                
+                .time-value {
+                    font-size: 24px;
+                }
+            }
+        }
+        
+        /* Tablet adjustments */
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .container {
+                padding: 30px;
+            }
+            
+            .card, .timer-box {
+                max-width: 650px;
+            }
+            
+            .year {
+                font-size: 58px;
+            }
+            
+            .year-shadow {
+                font-size: 58px;
+            }
+        }
+        
+        /* Prevent text selection on buttons */
+        button {
+            user-select: none;
+            -webkit-user-select: none;
+        }
+    </style>
+</body>
+</html>
